@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GRANDAR: фільм про вантаж</title>
+<link rel="icon" href="favicon.svg">
+<meta name="description" content="GRANDAR: перевезення з Азії в Україну та Європу морем, залізницею та авто.">
+<!-- Прибрати перед запуском на основному домені -->
+<meta name="robots" content="noindex">
+<style>
+@font-face{font-family:Geologica;src:url(fonts/geo-cyrillic.woff2);font-weight:100 900;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Geologica;src:url(fonts/geo-latin.woff2);font-weight:100 900;unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193}
+@font-face{font-family:Golos;src:url(fonts/gol-cyrillic.woff2);font-weight:400 900;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Golos;src:url(fonts/gol-latin.woff2);font-weight:400 900;unicode-range:U+0000-00FF,U+2000-206F}
+:root{color-scheme:dark;--gold:#f0bb5c;--night:#03090c}
+*{box-sizing:border-box;margin:0}
+html{background:var(--night)}
+body{color:#fff;background:var(--night);font:17px/1.5 Golos,Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+#track{height:1760vh}
+#stage{position:fixed;inset:0;overflow:hidden;background:var(--night)}
+#stage>*{position:absolute}
+canvas{display:block}#globe,#film{inset:0;width:100%;height:100%}
+#film{visibility:hidden}
+.shade{inset:0;pointer-events:none;background:linear-gradient(0deg,#03090cd9,#03090c00 46%),linear-gradient(180deg,#03090c94,#03090c00 17%),radial-gradient(120% 90% at 50% 45%,#0000 55%,#0009)}
+.sun{left:0;top:0;width:10px;height:10px;pointer-events:none;mix-blend-mode:screen}
+.sun i{position:absolute;left:0;top:0;border-radius:50%;transform:translate(-50%,-50%)}
+.sun i:nth-child(1){width:150vmax;height:150vmax;background:radial-gradient(closest-side,#ffca7a73,#ff9a4a26 34%,#ff8a3a00)}
+.sun i:nth-child(2){width:30vmax;height:30vmax;background:radial-gradient(closest-side,#fff,#ffe9bd 16%,#ffc46a66 42%,#ffb04a00)}
+.sun i:nth-child(3){width:130vmax;height:5px;border-radius:0;background:radial-gradient(closest-side,#fff3d6,#ffc46a66 40%,#ffb04a00)}
+.flash{inset:0;mix-blend-mode:screen;background:radial-gradient(circle at var(--fx,41%) var(--fy,6%),#fff3d6,#ffd08a 30%,#e79a4c 75%,#c9793a);opacity:0;pointer-events:none}
+.wipe{top:-4vh;height:108vh;left:0;width:190vw;transform:translateX(110vw);visibility:hidden;display:flex;align-items:center;justify-content:center;
+background:linear-gradient(0deg,#000c,#0000 30%,#0000 70%,#0009),linear-gradient(90deg,#0009,#0000 12%,#0000 88%,#000b),repeating-linear-gradient(90deg,#b98326 0 3.2vw,#7d5512 3.2vw 4vw,#5a3b08 4vw 4.3vw,#94661a 4.3vw 6.6vw,#d09a3a 6.6vw 7vw)}
+.wipe svg{width:92vw;height:auto;opacity:.92}.wipe svg *{fill:#fff4dc}.wipe.bare svg{visibility:hidden}
+.grain{inset:-100px;pointer-events:none;opacity:.085;mix-blend-mode:overlay;animation:gr .7s steps(6) infinite}
+@keyframes gr{to{transform:translate(90px,60px)}}
+/* Дорога */
+#road{inset:0;visibility:hidden;background:linear-gradient(180deg,#5d5470 0,#a47c80 22%,#e2a26c 44%,#f8c985 60%,#ffdf9f 63.9%,#050403 64%)}
+#road>*{position:absolute}
+.disc{left:64%;top:64%;width:16vmax;height:16vmax;transform:translate(-50%,-62%);border-radius:50%;background:radial-gradient(closest-side,#fffbe6 0 46%,#ffe6a8 60%,#ffd27a00);clip-path:inset(0 0 38% 0)}
+.far{left:0;bottom:35.8%;height:9%;width:300%}.far path{fill:#6b4338}.near{left:0;bottom:35.8%;height:15%;width:300%}.near path,.near rect{fill:#1d110d}
+.rig{left:50%;top:64%;width:min(76vw,1180px,135vh);will-change:transform}
+.rig img{display:block;width:100%;height:auto;filter:brightness(.17) contrast(1.15) sepia(.35);margin-top:-24.6%}
+.rig img+img{position:absolute;inset:0;filter:brightness(1.25) sepia(.8) saturate(1.7);-webkit-mask:linear-gradient(180deg,#000 0,#0000 7%);mask:linear-gradient(180deg,#000 0,#0000 7%);opacity:.8}
+.beam{position:absolute;left:97%;bottom:0;width:70%;height:32%;background:linear-gradient(90deg,#ffe9b5c9,#ffdf9a00 85%);clip-path:polygon(0 42%,100% 60%,100% 100%,0 60%);filter:blur(5px)}
+.refl{left:0;right:0;top:64%;height:36%;background:radial-gradient(38% 60% at 64% 0,#ffcf7a4d,#ffcf7a00)}
+/* Текст */
+.nb{white-space:nowrap}.mob{display:none}
+.cap{left:max(4vw,20px);right:max(4vw,20px);visibility:hidden;opacity:0;will-change:transform,opacity}
+h1,h2{font-family:Geologica,Arial,sans-serif;font-weight:600;letter-spacing:-.045em;line-height:.98;text-wrap:balance}
+h1{font-size:clamp(40px,7.2vw,118px);max-width:10.5em}h2{font-size:clamp(36px,6vw,98px);max-width:11em}
+.cap p{font-size:clamp(17px,1.45vw,22px);max-width:34em;margin-top:20px;color:#fffd;text-wrap:pretty}
+.bl{bottom:clamp(84px,12vh,130px)}
+.lab{left:0;top:0;font-size:14px;font-weight:600;white-space:nowrap;pointer-events:none;opacity:0;padding-left:14px;text-shadow:0 0 10px #000,0 0 4px #000}
+.lab::before{content:"";position:absolute;left:-4px;top:7px;width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 14px 3px #f0bb5c99}
+.lab.l{padding:0 14px 0 0}.lab.l::before{left:auto;right:-4px}
+.end{top:calc(64% + clamp(16px,3.4vh,40px));display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px 5vw;align-items:start}
+.end h2{font-size:clamp(28px,3.9vw,64px)}.end p{margin-top:12px}
+.end ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:4px 22px;font-size:clamp(16px,1.4vw,21px);font-weight:500}
+.btn{display:inline-flex;align-items:center;min-height:54px;padding:0 28px;border-radius:99px;background:#fff;color:#10181b;font-weight:600;text-decoration:none;transition:background .25s}.btn:hover{background:var(--gold)}
+.acts{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:22px}.acts a:not(.btn){min-height:44px;display:flex;align-items:center;text-underline-offset:5px}
+header{left:0;right:0;top:0;padding:24px max(4vw,20px);display:flex;align-items:center;justify-content:space-between;gap:20px}
+header .wm svg{display:block;width:clamp(120px,12vw,172px);height:auto}header .wm svg *{fill:#fff}
+.hd{display:flex;align-items:center;gap:22px}.hd a{font-weight:600;text-decoration:none;white-space:nowrap}.hd>a:first-child{min-height:44px;display:flex;align-items:center}.btn.sm{min-height:44px;padding:0 22px}
+#dim{inset:0;pointer-events:none;opacity:0;background:linear-gradient(0deg,#050a0f 6%,#050a0fe0 38%,#050a0f00 66%)}
+.ask{bottom:78px}.ask h2{font-size:clamp(32px,4.4vw,72px)}
+form:not([hidden]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:0 26px;align-items:end;margin-top:clamp(16px,3vh,34px)}
+form label{display:block;font-size:15px;color:#fffc}form input{display:block;width:100%;height:54px;padding:0;border:0;border-bottom:2px solid #fff8;border-radius:0;background:none;color:#fff;font:500 clamp(18px,1.6vw,24px) Golos,Arial,sans-serif}
+form input::placeholder{color:#ffffff80}form input:focus{outline:0;border-color:var(--gold)}form [aria-invalid=true]{border-color:#ff9478}
+button.btn{border:0;font:600 17px Golos,Arial,sans-serif;cursor:pointer}
+.cap .note{font-size:16px;margin-top:14px;max-width:none}.cap .fine{display:flex;flex-wrap:wrap;gap:2px 28px;font-size:15px;max-width:none;margin-top:14px;color:#fffb}
+#done{margin-top:18px;outline:0}#done pre{font:500 18px/1.5 Golos,Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0 18px;padding-left:0;color:var(--gold)}#done .acts{margin:0}#edit{border:0;background:none;color:#fff;font:500 17px Golos,Arial,sans-serif;text-decoration:underline;text-underline-offset:5px;min-height:44px;cursor:pointer}
+.reel{left:max(4vw,20px);right:max(4vw,20px);bottom:18px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.reel button{background:none;border:0;color:#fff;font:500 14px Golos,Arial,sans-serif;text-align:left;padding:12px 0;min-height:44px;cursor:pointer;opacity:.66;transition:opacity .3s}.reel button:hover,.reel .on{opacity:1}
+.reel i{display:block;height:2px;background:#fff5;margin-bottom:8px}.reel i::after{content:"";display:block;height:100%;background:var(--gold);transform:scaleX(var(--p,0));transform-origin:left}
+@media(max-width:1000px) and (min-width:761px){form:not([hidden]){grid-template-columns:1fr 1fr;gap:14px 26px}form .btn{justify-content:center}}
+@media(max-width:760px){form:not([hidden]){grid-template-columns:1fr 1fr;gap:12px 18px}form .btn{grid-column:1/-1;justify-content:center;margin-top:6px}form input{height:46px}.reel{gap:6px}.reel span{visibility:hidden;white-space:nowrap}.reel .on span{visibility:visible}.reel button:last-child{direction:rtl}.hd>a:first-child{display:none}.cap .mob{display:inline}.ask{bottom:70px}#dim{background:linear-gradient(0deg,#050a0f 30%,#050a0fd9 62%,#050a0f00 86%)}.end{grid-template-columns:1fr;gap:16px}.end .dp{display:none}.acts{margin-bottom:12px}.rig{width:118vw}.disc{left:60%}.lab{font-size:13px}#road{background:linear-gradient(180deg,#5d5470 0,#a47c80 18%,#e2a26c 36%,#f8c985 48%,#ffdf9f 51.9%,#050403 52%)}.disc,.rig,.refl{top:52%}.refl{height:48%}.far,.near{bottom:47.8%}.end{top:55%}}
+@media(max-height:620px) and (min-width:761px){.end p.dp{display:none}}
+@media(prefers-reduced-motion:reduce){.grain{animation:none}}
+</style></head><body>
+<div id="track"></div>
+<main id="stage">
+<canvas id="globe" aria-hidden="true"></canvas>
+<canvas id="film" aria-hidden="true"></canvas>
+<div class="shade" id="shade"></div>
+<div id="labels" style="inset:0;pointer-events:none"></div>
+<div class="sun" id="sun" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="wipe" id="wipe" aria-hidden="true"><svg class="fw" viewBox="14 434 816 118" aria-hidden="true"><path fill="#e2ae4b" fill-rule="evenodd" d="M367.5 441.8L367.0 442.5L367.0 446.2L368.0 447.8L370.2 448.0L375.0 449.8L377.5 451.2L379.5 453.5L381.2 458.8L381.8 468.5L381.8 523.5L381.2 531.8L380.0 534.5L377.0 537.2L374.2 538.2L367.8 539.0L367.0 540.0L367.0 543.8L367.5 544.8L370.8 545.2L404.2 545.0L405.2 544.0L405.5 540.5L404.5 539.0L396.0 538.0L393.0 536.2L391.2 534.5L390.2 532.5L389.5 527.8L389.5 467.0L390.2 466.0L391.0 466.0L456.5 543.0L459.8 546.0L464.8 546.0L465.8 544.8L465.8 459.0L466.5 454.2L467.8 451.5L470.2 449.5L475.8 447.8L480.8 447.5L481.5 446.5L481.2 441.8L444.0 441.5L443.0 442.5L443.0 446.5L443.8 447.5L448.5 448.0L453.0 449.5L456.2 452.2L457.2 454.8L457.2 457.0L458.0 459.8L458.2 509.5L457.5 510.8L456.2 510.5L427.0 476.0L397.5 442.0L396.5 441.5L370.8 441.2ZM489.5 441.2L489.0 442.0L489.2 447.0L490.0 447.5L496.0 447.8L499.8 449.0L502.8 451.8L503.8 454.0L504.2 457.0L504.0 531.8L502.8 534.8L500.5 536.8L497.0 538.2L489.5 539.2L488.8 542.0L489.5 545.0L542.0 545.0L551.0 544.5L563.8 542.0L571.8 539.2L579.8 534.8L585.5 530.0L591.2 523.0L596.5 512.8L598.2 507.2L599.2 501.8L599.5 488.8L598.5 482.2L594.5 470.2L587.2 459.2L583.0 455.0L577.5 450.5L571.2 447.0L564.5 444.2L551.5 441.2L545.0 441.0L541.5 440.2L515.8 440.2ZM527.5 448.0L531.8 447.8L543.0 448.5L547.8 449.5L556.0 452.8L561.2 456.8L565.8 461.5L570.0 468.2L573.2 476.8L575.0 486.5L575.2 496.5L574.2 506.0L572.0 514.2L567.5 524.0L564.5 528.0L559.5 532.5L552.8 535.8L545.5 537.2L534.8 537.2L529.8 535.5L528.0 534.0L526.5 531.8L526.0 524.0L526.0 449.0ZM712.0 441.8L711.8 445.8L712.2 447.0L713.0 447.5L716.2 447.5L721.2 448.5L723.8 450.0L726.2 454.0L727.0 458.0L727.0 528.2L726.0 532.8L723.5 536.5L720.2 538.0L713.0 539.0L712.0 539.8L711.8 543.8L712.8 545.0L759.2 545.2L763.0 545.0L763.5 544.5L763.8 540.0L763.2 539.2L756.0 538.2L753.0 537.0L750.0 534.5L749.0 532.0L748.5 528.5L748.5 499.8L749.8 498.5L761.2 498.8L765.2 499.8L767.0 500.8L771.8 505.8L779.0 517.0L786.5 530.0L793.5 540.5L797.2 544.8L803.5 545.2L824.0 545.0L824.5 544.5L825.0 541.0L824.5 539.2L818.5 537.2L815.8 535.2L811.5 531.0L792.8 503.8L789.0 499.5L783.0 494.5L784.0 493.2L791.0 490.5L796.2 487.2L800.8 482.8L803.5 477.8L804.5 474.8L805.2 469.5L804.5 462.8L802.2 457.0L797.8 451.0L793.0 447.2L785.2 443.5L775.5 441.2L769.5 441.0L766.2 440.2L724.5 440.2L713.0 441.0ZM749.2 448.0L759.0 447.8L765.5 448.8L775.0 452.2L778.5 455.5L780.2 458.5L781.2 461.5L782.2 467.8L782.0 472.0L780.5 479.2L778.5 483.0L775.5 486.0L769.2 488.8L763.8 490.0L750.5 490.8L748.8 489.8L748.5 449.0ZM139.8 441.8L139.5 446.2L140.2 447.2L147.0 447.8L150.5 449.2L152.8 451.2L154.2 454.8L154.2 457.2L154.8 458.5L155.0 525.5L154.2 531.5L152.5 535.2L150.0 537.2L147.5 538.2L140.0 539.2L139.5 540.0L139.5 544.0L140.2 545.0L190.0 545.2L191.2 544.5L191.8 542.0L191.0 539.2L183.8 538.2L180.5 537.0L178.5 535.2L176.8 532.0L176.2 528.5L176.2 500.0L177.8 498.5L189.2 498.8L193.0 499.5L194.8 500.5L197.5 503.2L201.2 508.2L218.2 536.0L223.0 542.8L225.0 544.8L227.0 545.2L252.0 545.0L252.5 544.5L252.5 539.2L246.2 537.2L244.0 535.8L240.0 531.8L234.0 523.8L222.0 505.5L215.2 498.0L211.5 495.5L210.8 494.5L211.5 493.2L219.2 490.2L223.8 487.5L228.0 483.5L230.2 480.0L232.0 476.0L232.8 472.0L232.5 463.2L229.8 456.2L226.0 451.2L220.5 447.0L215.2 444.2L209.8 442.5L203.5 441.2L200.0 441.2L193.2 440.2L167.0 440.0L140.8 441.0ZM177.2 447.8L187.0 447.8L188.8 448.5L192.0 448.5L196.2 449.5L202.2 452.0L206.2 455.5L208.0 458.5L209.2 462.2L210.0 470.2L209.2 475.8L208.0 479.5L206.2 483.0L203.2 486.0L197.8 488.5L192.0 490.0L183.5 490.8L177.5 490.8L176.8 490.2L176.2 489.2L176.2 449.2ZM35.0 455.8L28.2 464.2L25.2 469.5L22.5 476.8L20.2 486.5L20.2 500.2L23.0 511.2L26.5 520.0L31.0 527.0L37.8 534.2L44.2 539.2L52.5 543.5L58.8 545.5L65.8 546.8L76.0 547.0L84.5 546.5L106.8 541.8L116.8 540.5L121.8 540.5L122.8 540.0L123.0 516.2L123.5 510.5L124.5 507.8L126.5 505.8L133.5 503.8L134.0 502.8L133.8 498.5L132.8 497.8L96.8 497.5L88.5 498.0L87.8 499.0L87.8 502.8L88.2 503.5L96.8 505.0L98.2 505.8L100.2 508.0L101.2 511.0L101.5 514.2L101.2 522.8L98.8 530.2L94.5 534.5L89.0 537.2L85.0 538.2L78.8 538.8L71.8 538.5L66.5 537.5L61.5 535.2L58.2 533.0L55.2 530.0L51.8 525.5L47.8 517.2L45.5 507.8L44.8 501.2L44.8 483.5L47.8 470.0L50.8 463.5L53.5 459.2L58.0 454.8L61.8 452.0L66.5 449.8L75.2 447.8L83.0 448.0L89.2 449.8L96.5 453.8L103.0 459.8L107.5 467.0L111.0 475.8L113.0 476.2L116.0 476.0L117.2 474.8L116.5 443.8L116.0 443.0L110.2 443.0L109.2 444.2L107.5 450.0L106.8 451.0L105.8 451.2L100.0 447.2L94.0 444.0L83.2 440.2L76.0 439.5L70.5 439.5L63.5 440.2L55.5 442.5L46.5 446.8L39.0 452.0ZM648.8 439.8L644.5 449.8L642.0 457.2L640.2 460.8L615.8 524.5L611.0 533.0L607.8 536.2L604.8 538.0L600.8 538.8L599.5 539.5L599.5 544.5L601.8 545.2L633.5 545.0L634.5 544.0L634.5 539.8L633.2 538.8L629.8 538.5L625.2 537.0L622.8 533.8L622.5 531.0L623.2 527.5L627.0 517.2L629.0 515.8L661.2 515.8L662.0 516.0L663.2 517.8L668.0 529.8L668.2 535.0L667.8 536.2L665.5 538.0L656.8 539.2L656.2 540.2L656.2 543.8L657.0 545.0L700.0 545.2L704.5 544.8L705.5 543.0L705.2 539.8L703.5 538.8L700.8 538.5L698.0 537.5L695.8 536.0L693.5 533.8L689.2 525.0L662.2 456.0L655.5 440.0L654.5 439.2ZM644.2 473.2L645.0 473.2L646.0 474.2L649.2 483.0L658.8 506.0L659.2 508.2L658.0 509.2L632.0 509.2L630.8 508.2L638.8 486.2ZM305.0 439.5L302.5 444.2L301.0 449.2L299.2 452.8L284.0 493.0L281.0 499.8L277.5 510.0L271.2 525.2L267.8 531.8L264.0 536.0L260.2 538.2L256.2 538.8L255.2 539.5L255.2 544.5L255.8 545.0L270.8 545.2L289.5 545.0L290.2 544.5L290.8 542.5L290.2 539.2L281.8 537.5L279.5 535.5L278.8 533.8L278.5 531.0L279.5 526.2L283.2 516.5L284.5 515.8L316.5 515.8L317.5 516.0L318.8 517.2L323.0 527.2L324.2 531.2L324.2 535.0L323.5 536.5L321.5 538.0L313.0 539.0L312.2 540.0L312.2 544.2L312.8 545.0L358.0 545.2L360.5 544.8L361.2 543.8L361.0 539.8L359.8 538.8L355.0 538.0L352.0 536.2L349.5 533.8L346.5 528.0L311.8 440.2L310.5 439.2ZM300.2 473.2L301.0 473.2L302.2 475.0L305.0 482.8L308.0 489.2L308.5 491.5L315.0 507.0L315.0 508.5L314.5 509.0L288.0 509.2L286.8 508.2L288.8 501.8L290.0 499.5L298.8 475.5Z"/></svg></div>
+<div id="road" aria-hidden="true"><div class="disc"></div>
+<svg class="far" id="far" viewBox="0 0 3000 90" preserveAspectRatio="none"><path d="M0 90V58C120 40 210 62 330 46S560 18 700 38s230 26 360 8 250-30 390-10 220 34 350 18 260-36 400-16 230 28 380 12 220-14 420 8v32z"/></svg>
+<svg class="near" id="near" viewBox="0 0 3000 150" preserveAspectRatio="none"></svg>
+<div class="refl"></div><div class="rig" id="rig"><img src="truck.webp" width="1700" height="425" alt=""><img src="truck.webp" width="1700" height="425" alt=""><span class="beam"></span></div></div>
+<div id="dim"></div><div class="flash" id="flash"></div><div class="grain" id="grain"></div>
+
+<section class="cap bl" data-in="0" data-out="1.35"><h1>Перевезення з&nbsp;Азії в&nbsp;Україну та&nbsp;Європу</h1><p>Багато етапів. Один менеджер на&nbsp;зв'язку. Гортайте, щоб пройти шлях разом із&nbsp;вантажем.</p></section>
+<section class="cap bl" data-in="1.55" data-out="2.45"><h2>З Китаю та&nbsp;В'єтнаму до&nbsp;вашого складу</h2></section>
+<section class="cap bl" data-in="3.35" data-out="4.75"><h2>Морем до&nbsp;Гданська або&nbsp;Констанци</h2><p>Повний контейнер чи&nbsp;місце у&nbsp;збірному. Порт обираємо під ваш маршрут і&nbsp;бюджет.</p></section>
+<section class="cap bl" data-in="5.75" data-out="7.6"><h2>У порту контейнер стає на&nbsp;авто</h2><p>Букування, портове експедирування, контроль навантаження.</p></section>
+<section class="cap end" data-in="8.4" data-out="9.62"><div><h2>Далі дорогою, до&nbsp;ваших воріт</h2></div><ul><li>Тенти 86–120 м³</li><li>Рефрижератори</li><li>Контейнеровози</li><li>Негабарит</li></ul></section>
+<section class="cap bl" data-in="10.05" data-out="11.6"><h2>Європою <span class="nb">3–10&nbsp;днів</span>, Україною <span class="nb">1–5</span></h2><p>На машинах GPS: бачимо, де ваш вантаж, у&nbsp;реальному часі.</p></section>
+<section class="cap bl" data-in="12" data-out="13.45"><h2>Митниця за&nbsp;<span class="nb">1–5</span> робочих днів</h2><p>Коди УКТ ЗЕД, розрахунок платежів, сертифікати й&nbsp;дозволи готуємо самі.</p></section>
+<section class="cap bl" data-in="14.2" data-out="15.25"><h2>Вантаж на&nbsp;вашому складі</h2><p>Документи у&nbsp;вас. Вартість та&nbsp;сама, про&nbsp;яку домовилися на&nbsp;старті.</p></section>
+<section class="cap ask" data-in="15.35" data-out="99" id="ask"><h2>Порахуємо ваш маршрут</h2>
+<form id="f" novalidate><label for="from">Звідки<input id="from" placeholder="Нінбо, Китай" autocomplete="off"></label><label for="to">Куди<input id="to" placeholder="Одеса" autocomplete="off"></label><label for="cargo">Що веземо<input id="cargo" placeholder="Меблі, 20 т" autocomplete="off"></label><label for="contact">Телефон<input id="contact" type="tel" placeholder="+380" autocomplete="tel"></label><button class="btn">Розрахувати</button></form>
+<div id="done" hidden tabindex="-1"><p id="dp"></p><pre id="out"></pre><div class="acts"><a class="btn" href="https://t.me/grandar_team" target="_blank" rel="noopener">Відкрити Telegram</a><button id="edit" type="button">Змінити</button></div></div>
+<p class="note" id="note" role="status">Підготуємо текст заявки, вам залишиться надіслати його в&nbsp;Telegram.</p>
+<p class="fine"><a class="mob" href="tel:+380979918877">+38 (097) 99 188 77</a><span>Одеса, вул. Ланжеронівська, 3А</span><span>Пн–Пт, 9:00–18:00</span><span>Член FIATA, акредитація АМЕУ</span></p></section>
+
+<header><a class="wm" href="#" id="home" aria-label="GRANDAR, на початок"><svg class="fw" viewBox="14 434 816 118" aria-hidden="true"><path fill="#e2ae4b" fill-rule="evenodd" d="M367.5 441.8L367.0 442.5L367.0 446.2L368.0 447.8L370.2 448.0L375.0 449.8L377.5 451.2L379.5 453.5L381.2 458.8L381.8 468.5L381.8 523.5L381.2 531.8L380.0 534.5L377.0 537.2L374.2 538.2L367.8 539.0L367.0 540.0L367.0 543.8L367.5 544.8L370.8 545.2L404.2 545.0L405.2 544.0L405.5 540.5L404.5 539.0L396.0 538.0L393.0 536.2L391.2 534.5L390.2 532.5L389.5 527.8L389.5 467.0L390.2 466.0L391.0 466.0L456.5 543.0L459.8 546.0L464.8 546.0L465.8 544.8L465.8 459.0L466.5 454.2L467.8 451.5L470.2 449.5L475.8 447.8L480.8 447.5L481.5 446.5L481.2 441.8L444.0 441.5L443.0 442.5L443.0 446.5L443.8 447.5L448.5 448.0L453.0 449.5L456.2 452.2L457.2 454.8L457.2 457.0L458.0 459.8L458.2 509.5L457.5 510.8L456.2 510.5L427.0 476.0L397.5 442.0L396.5 441.5L370.8 441.2ZM489.5 441.2L489.0 442.0L489.2 447.0L490.0 447.5L496.0 447.8L499.8 449.0L502.8 451.8L503.8 454.0L504.2 457.0L504.0 531.8L502.8 534.8L500.5 536.8L497.0 538.2L489.5 539.2L488.8 542.0L489.5 545.0L542.0 545.0L551.0 544.5L563.8 542.0L571.8 539.2L579.8 534.8L585.5 530.0L591.2 523.0L596.5 512.8L598.2 507.2L599.2 501.8L599.5 488.8L598.5 482.2L594.5 470.2L587.2 459.2L583.0 455.0L577.5 450.5L571.2 447.0L564.5 444.2L551.5 441.2L545.0 441.0L541.5 440.2L515.8 440.2ZM527.5 448.0L531.8 447.8L543.0 448.5L547.8 449.5L556.0 452.8L561.2 456.8L565.8 461.5L570.0 468.2L573.2 476.8L575.0 486.5L575.2 496.5L574.2 506.0L572.0 514.2L567.5 524.0L564.5 528.0L559.5 532.5L552.8 535.8L545.5 537.2L534.8 537.2L529.8 535.5L528.0 534.0L526.5 531.8L526.0 524.0L526.0 449.0ZM712.0 441.8L711.8 445.8L712.2 447.0L713.0 447.5L716.2 447.5L721.2 448.5L723.8 450.0L726.2 454.0L727.0 458.0L727.0 528.2L726.0 532.8L723.5 536.5L720.2 538.0L713.0 539.0L712.0 539.8L711.8 543.8L712.8 545.0L759.2 545.2L763.0 545.0L763.5 544.5L763.8 540.0L763.2 539.2L756.0 538.2L753.0 537.0L750.0 534.5L749.0 532.0L748.5 528.5L748.5 499.8L749.8 498.5L761.2 498.8L765.2 499.8L767.0 500.8L771.8 505.8L779.0 517.0L786.5 530.0L793.5 540.5L797.2 544.8L803.5 545.2L824.0 545.0L824.5 544.5L825.0 541.0L824.5 539.2L818.5 537.2L815.8 535.2L811.5 531.0L792.8 503.8L789.0 499.5L783.0 494.5L784.0 493.2L791.0 490.5L796.2 487.2L800.8 482.8L803.5 477.8L804.5 474.8L805.2 469.5L804.5 462.8L802.2 457.0L797.8 451.0L793.0 447.2L785.2 443.5L775.5 441.2L769.5 441.0L766.2 440.2L724.5 440.2L713.0 441.0ZM749.2 448.0L759.0 447.8L765.5 448.8L775.0 452.2L778.5 455.5L780.2 458.5L781.2 461.5L782.2 467.8L782.0 472.0L780.5 479.2L778.5 483.0L775.5 486.0L769.2 488.8L763.8 490.0L750.5 490.8L748.8 489.8L748.5 449.0ZM139.8 441.8L139.5 446.2L140.2 447.2L147.0 447.8L150.5 449.2L152.8 451.2L154.2 454.8L154.2 457.2L154.8 458.5L155.0 525.5L154.2 531.5L152.5 535.2L150.0 537.2L147.5 538.2L140.0 539.2L139.5 540.0L139.5 544.0L140.2 545.0L190.0 545.2L191.2 544.5L191.8 542.0L191.0 539.2L183.8 538.2L180.5 537.0L178.5 535.2L176.8 532.0L176.2 528.5L176.2 500.0L177.8 498.5L189.2 498.8L193.0 499.5L194.8 500.5L197.5 503.2L201.2 508.2L218.2 536.0L223.0 542.8L225.0 544.8L227.0 545.2L252.0 545.0L252.5 544.5L252.5 539.2L246.2 537.2L244.0 535.8L240.0 531.8L234.0 523.8L222.0 505.5L215.2 498.0L211.5 495.5L210.8 494.5L211.5 493.2L219.2 490.2L223.8 487.5L228.0 483.5L230.2 480.0L232.0 476.0L232.8 472.0L232.5 463.2L229.8 456.2L226.0 451.2L220.5 447.0L215.2 444.2L209.8 442.5L203.5 441.2L200.0 441.2L193.2 440.2L167.0 440.0L140.8 441.0ZM177.2 447.8L187.0 447.8L188.8 448.5L192.0 448.5L196.2 449.5L202.2 452.0L206.2 455.5L208.0 458.5L209.2 462.2L210.0 470.2L209.2 475.8L208.0 479.5L206.2 483.0L203.2 486.0L197.8 488.5L192.0 490.0L183.5 490.8L177.5 490.8L176.8 490.2L176.2 489.2L176.2 449.2ZM35.0 455.8L28.2 464.2L25.2 469.5L22.5 476.8L20.2 486.5L20.2 500.2L23.0 511.2L26.5 520.0L31.0 527.0L37.8 534.2L44.2 539.2L52.5 543.5L58.8 545.5L65.8 546.8L76.0 547.0L84.5 546.5L106.8 541.8L116.8 540.5L121.8 540.5L122.8 540.0L123.0 516.2L123.5 510.5L124.5 507.8L126.5 505.8L133.5 503.8L134.0 502.8L133.8 498.5L132.8 497.8L96.8 497.5L88.5 498.0L87.8 499.0L87.8 502.8L88.2 503.5L96.8 505.0L98.2 505.8L100.2 508.0L101.2 511.0L101.5 514.2L101.2 522.8L98.8 530.2L94.5 534.5L89.0 537.2L85.0 538.2L78.8 538.8L71.8 538.5L66.5 537.5L61.5 535.2L58.2 533.0L55.2 530.0L51.8 525.5L47.8 517.2L45.5 507.8L44.8 501.2L44.8 483.5L47.8 470.0L50.8 463.5L53.5 459.2L58.0 454.8L61.8 452.0L66.5 449.8L75.2 447.8L83.0 448.0L89.2 449.8L96.5 453.8L103.0 459.8L107.5 467.0L111.0 475.8L113.0 476.2L116.0 476.0L117.2 474.8L116.5 443.8L116.0 443.0L110.2 443.0L109.2 444.2L107.5 450.0L106.8 451.0L105.8 451.2L100.0 447.2L94.0 444.0L83.2 440.2L76.0 439.5L70.5 439.5L63.5 440.2L55.5 442.5L46.5 446.8L39.0 452.0ZM648.8 439.8L644.5 449.8L642.0 457.2L640.2 460.8L615.8 524.5L611.0 533.0L607.8 536.2L604.8 538.0L600.8 538.8L599.5 539.5L599.5 544.5L601.8 545.2L633.5 545.0L634.5 544.0L634.5 539.8L633.2 538.8L629.8 538.5L625.2 537.0L622.8 533.8L622.5 531.0L623.2 527.5L627.0 517.2L629.0 515.8L661.2 515.8L662.0 516.0L663.2 517.8L668.0 529.8L668.2 535.0L667.8 536.2L665.5 538.0L656.8 539.2L656.2 540.2L656.2 543.8L657.0 545.0L700.0 545.2L704.5 544.8L705.5 543.0L705.2 539.8L703.5 538.8L700.8 538.5L698.0 537.5L695.8 536.0L693.5 533.8L689.2 525.0L662.2 456.0L655.5 440.0L654.5 439.2ZM644.2 473.2L645.0 473.2L646.0 474.2L649.2 483.0L658.8 506.0L659.2 508.2L658.0 509.2L632.0 509.2L630.8 508.2L638.8 486.2ZM305.0 439.5L302.5 444.2L301.0 449.2L299.2 452.8L284.0 493.0L281.0 499.8L277.5 510.0L271.2 525.2L267.8 531.8L264.0 536.0L260.2 538.2L256.2 538.8L255.2 539.5L255.2 544.5L255.8 545.0L270.8 545.2L289.5 545.0L290.2 544.5L290.8 542.5L290.2 539.2L281.8 537.5L279.5 535.5L278.8 533.8L278.5 531.0L279.5 526.2L283.2 516.5L284.5 515.8L316.5 515.8L317.5 516.0L318.8 517.2L323.0 527.2L324.2 531.2L324.2 535.0L323.5 536.5L321.5 538.0L313.0 539.0L312.2 540.0L312.2 544.2L312.8 545.0L358.0 545.2L360.5 544.8L361.2 543.8L361.0 539.8L359.8 538.8L355.0 538.0L352.0 536.2L349.5 533.8L346.5 528.0L311.8 440.2L310.5 439.2ZM300.2 473.2L301.0 473.2L302.2 475.0L305.0 482.8L308.0 489.2L308.5 491.5L315.0 507.0L315.0 508.5L314.5 509.0L288.0 509.2L286.8 508.2L288.8 501.8L290.0 499.5L298.8 475.5Z"/></svg></a><div class="hd"><a href="tel:+380979918877">+38 (097) 99 188 77</a><a class="btn sm" href="#ask" id="go">Розрахувати</a></div></header>
+<nav class="reel" id="reel" aria-label="Сцени"><button data-t="0"><i></i><span>Маршрут</span></button><button data-t="3.75"><i></i><span>Море</span></button><button data-t="6.2"><i></i><span>Порт</span></button><button data-t="8.95"><i></i><span>Дорога</span></button><button data-t="12.5"><i></i><span>Кордон</span></button><button data-t="14.7"><i></i><span>Склад</span></button></nav>
+</main>
+<script src="three.min.js"></script>
+<!-- Лише для відкриття з комп'ютера подвійним кліком; на хостингу не завантажується -->
+<script>if(location.protocol==="file:")document.write('<script src="tex/local.js"><\/script>')</script>
+<script>
+{
+const $=s=>document.querySelector(s),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),seg=(t,a,b)=>clamp((t-a)/(b-a)),ease=x=>x*x*(3-2*x),mix=(a,b,x)=>a+(b-a)*x;
+const aim={x:0,y:0};let W=innerWidth,H=innerHeight,t=0,goal=0;
+// Час фільму t вимірюється в екранах прокрутки:
+// 0–2.9 Земля, –5.3 море, –8.1 порт, –9.8 силует на заході, –11.75 траса, –13.7 кордон, –16.6 склад і заявка
+const END=16.6,LIGHT=11.75,BOX=13.7;
+
+/* ---------- Кадри ---------- */
+const film=$('#film'),fx=film.getContext('2d',{alpha:false}),cnt={sea:64,port:64,road:48,customs:37,warehouse:41},keys=Object.keys(cnt),seqs=Object.fromEntries(keys.map(k=>[k,[]]));
+const load=(k,i)=>new Promise(r=>{const im=new Image();im.onload=()=>{seqs[k][i]=im;r()};im.onerror=r;im.src=`seq/${k}${String(i).padStart(2,'0')}.webp`});
+const order=[],add=(k,st)=>{for(let i=0;i<cnt[k];i+=st)if(!order.some(o=>o[0]===k&&o[1]===i))order.push([k,i])};
+add('sea',4);add('port',4);keys.forEach(k=>add(k,12));keys.forEach(k=>add(k,4));keys.forEach(k=>add(k,1));
+let q=0;const pump=async()=>{while(q<order.length){const o=order[q++];await load(...o);dirty=true}};
+let dirty=true;
+const near=(k,i)=>{for(let d=0;d<cnt[k];d++){if(seqs[k][i-d])return seqs[k][i-d];if(seqs[k][i+d])return seqs[k][i+d]}};
+const fit=(zoom,fxp,fyp)=>{const s=Math.max(W/1440,H/810)*zoom,w=1440*s,h=810*s;return{x:clamp(W/2-fxp*w,W-w,0),y:clamp(H/2-fyp*h,H-h,0),w,h}};
+let rect={x:0,y:0,w:0,h:0};const drawFilm=(k,p,zoom,fxp,fyp)=>{const f=p*(cnt[k]-1),i=Math.floor(f),a=f-i,r=rect=fit(zoom,fxp,fyp),A=near(k,i);if(!A)return;fx.globalAlpha=1;fx.drawImage(A,r.x,r.y,r.w,r.h);
+  const B=seqs[k][i+1];if(B&&a>.02&&A===seqs[k][i]){fx.globalAlpha=a;fx.drawImage(B,r.x,r.y,r.w,r.h)}};
+
+/* ---------- Земля ---------- */
+const R=1,rad=Math.PI/180;let gl=null;
+const pos=(lon,lat,r=R)=>{const p=(90-lat)*rad,h=(lon+180)*rad;return new THREE.Vector3(-r*Math.sin(p)*Math.cos(h),r*Math.cos(p),r*Math.sin(p)*Math.sin(h))};
+const ports=[['Нінбо',121.5,29.9,0],['Хошимін',106.7,10.8,0],['Гданськ',18.6,54.4,1],['Констанца',28.6,44.2,1],['Одеса',30.7,46.5,0]];
+const legs=[[0,2,0],[0,3,.35],[1,3,.6],[1,2,.8],[2,4,.2],[3,4,.5]];
+const labels=ports.map(p=>{const e=document.createElement('span');e.className='lab'+(p[3]?' l':'');e.style.position='absolute';e.textContent=p[0];$('#labels').append(e);return e});
+try{
+  const ren=new THREE.WebGLRenderer({canvas:$('#globe'),antialias:true});ren.setClearColor(0x03090c);
+  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.01,60),tilt=new THREE.Group(),spin=new THREE.Group();tilt.add(spin);scene.add(tilt);
+  const tl=new THREE.TextureLoader(),tex=n=>{const x=tl.load(window.TEX?window.TEX[n]:'tex/'+n,()=>{dirty=true;ready++});x.anisotropy=8;return x};
+  const sun=new THREE.Vector3(-.62,.42,-.62).normalize(),u={night:{value:tex('night.jpg')},day:{value:tex('day.jpg')},cl:{value:tex('clouds.jpg')},wat:{value:tex('water.jpg')},sun:{value:sun},time:{value:0},drift:{value:0}};
+  const vs='varying vec2 vUv;varying vec3 vN,vP;void main(){vUv=uv;vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}';
+  spin.add(new THREE.Mesh(new THREE.SphereGeometry(R,160,110),new THREE.ShaderMaterial({uniforms:u,vertexShader:vs,fragmentShader:`
+  uniform sampler2D night,day,cl,wat;uniform vec3 sun;uniform float drift;varying vec2 vUv;varying vec3 vN,vP;
+  void main(){vec3 n=normalize(vN),v=normalize(cameraPosition-vP);float d=dot(n,sun),f=pow(1.-max(dot(n,v),0.),3.);
+  float lit=smoothstep(-.10,.42,d),c=texture2D(cl,vUv+vec2(drift,0.)).r;
+  vec3 D=texture2D(day,vUv).rgb;float w=texture2D(wat,vUv).r;vec3 nt=texture2D(night,vUv).rgb;
+  float l=smoothstep(.05,.42,nt.r-nt.b*.42);vec3 city=vec3(1.,.64,.28)*l*2.6+vec3(1.,.9,.7)*l*l*1.6;
+  vec3 ground=dot(D,vec3(.33))*vec3(.10,.17,.21)*.62+vec3(.004,.014,.020);
+  vec3 col=ground+city*(1.-lit)*(1.-c*.55)+vec3(.07,.11,.13)*c*.30;
+  vec3 warm=mix(vec3(1.,.50,.22),vec3(1.,.95,.88),smoothstep(0.,.45,d));
+  col+=(D*.95+c*.6)*lit*warm;
+  vec3 hv=normalize(sun+v);col+=warm*pow(max(dot(n,hv),0.),40.)*w*lit*1.3;
+  float side=smoothstep(-.75,.75,d);col+=mix(vec3(.03,.20,.27),vec3(1.,.62,.28),side)*f*(.5+side*1.5);
+  gl_FragColor=vec4(col,1.);}`})));
+  const air=new THREE.Mesh(new THREE.SphereGeometry(R*1.12,120,80),new THREE.ShaderMaterial({uniforms:u,vertexShader:vs,transparent:true,depthWrite:false,side:THREE.BackSide,blending:THREE.AdditiveBlending,fragmentShader:`
+  uniform vec3 sun;varying vec2 vUv;varying vec3 vN,vP;void main(){vec3 v=normalize(cameraPosition-vP);vec3 n=normalize(vN);float a=pow(clamp(-dot(n,v)*2.15,0.,1.),4.2);float s=smoothstep(-.7,.8,dot(n,sun));
+  gl_FragColor=vec4(mix(vec3(.04,.27,.36),vec3(1.,.66,.32),s)*a*(.55+s*1.5),1.);}`}));scene.add(air);
+  // Зорі
+  {const g=new THREE.BufferGeometry(),a=[];for(let i=0;i<1500;i++){const z=Math.random()*2-1,h=Math.random()*6.283,r=Math.sqrt(1-z*z);a.push(22*r*Math.cos(h),22*z,22*r*Math.sin(h))}g.setAttribute('position',new THREE.Float32BufferAttribute(a,3));scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xcfe2ea,size:1.3,sizeAttenuation:false,transparent:true,opacity:.55})))}
+  // Маршрути
+  const arcs=legs.map(([a,b,o])=>{const A=pos(ports[a][1],ports[a][2]).normalize(),B=pos(ports[b][1],ports[b][2]).normalize(),w=A.angleTo(B),pts=[];
+    for(let i=0;i<=60;i++){const k=i/60,s=Math.sin(w);pts.push(A.clone().multiplyScalar(Math.sin((1-k)*w)/s).add(B.clone().multiplyScalar(Math.sin(k*w)/s)).multiplyScalar(1.003+Math.sin(k*Math.PI)*w*.13))}
+    const m=new THREE.ShaderMaterial({uniforms:{k:{value:0},o:{value:o},time:u.time,al:{value:1}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexShader:'varying float x;void main(){x=uv.x;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader:'uniform float k,o,time,al;varying float x;void main(){if(x>k)discard;float h=fract(time*.16+o),d=h-x;float p=d>0.?exp(-d*13.):0.;gl_FragColor=vec4(vec3(1.,.72,.34)*(.38+p*2.6)*al,1.);}'});
+    spin.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),90,.0026,6),m));return m});
+  let ready=0;const v=new THREE.Vector3(),born=performance.now();
+  gl={size(){ren.setPixelRatio(Math.min(devicePixelRatio,1.75));ren.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix()},
+  draw(now){const p=ease(seg(t,0,2.9)),dive=Math.pow(seg(t,1.3,2.95),2.2),tall=H>W,s=(now-born)/1000,wide=clamp((W/H-1)/.7);
+    u.time.value=calm?2:s;u.drift.value=calm?0:s*.0006;
+    const lon=mix(66,60,p)+(calm?0:Math.sin(s*.12)*1.2),lat=mix(27,16,p);spin.rotation.y=(-90-lon)*rad;tilt.rotation.x=lat*rad;
+    const dist=mix(tall?7.5:mix(5.2,3.75,wide),1.42,dive);cam.position.set(0,0,dist);
+    // Наприкінці камера стає так, щоб сонце на краю Землі збіглося із сонцем у кадрі з морем
+    const rr=Math.asin(Math.min(.999,1/dist)),k=Math.tan(rr)/Math.tan(16*rad)*H/2,lx=-.83*k,ly=-.56*k,m=ease(seg(t,1.2,2.85));
+    const ox=mix(tall?0:mix(-.08,-.2,wide),(W/2+lx-aim.x)/W,m),oy=mix(tall?.13:.07,(H/2+ly-aim.y)/H,m);cam.setViewOffset(W,H,ox*W,oy*H,W,H);
+    const grow=calm?1:clamp((s-.6)/2.4);arcs.forEach((m,i)=>{m.uniforms.k.value=i<4?ease(clamp(grow*1.5-i*.12)):ease(clamp(grow*3-2));m.uniforms.al.value=1-seg(t,2,2.7)});
+    ren.render(scene,cam);tilt.updateMatrixWorld(true);
+    ports.forEach((q,i)=>{v.copy(pos(q[1],q[2],1.004)).applyMatrix4(spin.matrixWorld);const face=v.clone().normalize().dot(cam.position.clone().sub(v).normalize());v.project(cam);const e=labels[i],x=(v.x+1)/2*W,y=(1-v.y)/2*H;
+      e.style.transform=`translate(${x}px,${y-11}px)`+(q[3]||(tall&&i<2)?' translateX(-100%)':'');e.classList.toggle('l',!!q[3]||(tall&&i<2));e.style.opacity=clamp((face-.12)*5)*(1-seg(t,1.5,2.1))*grow});
+    // Край Землі, з-за якого сходить сонце
+    return{x:W/2-ox*W+lx,y:H/2-oy*H+ly}}};
+  gl.size();
+}catch(e){console.warn('WebGL',e);gl=null}
+
+/* ---------- Дорога ---------- */
+{let s='<path d="M0 150V118';for(let x=0;x<=3000;x+=10){const g=Math.sin(x*.013)*14+Math.sin(x*.047)*9;s+=`L${x} ${(108-Math.max(0,g)*1.5-Math.abs(Math.sin(x*7.3))*13).toFixed(1)}`}s+='V150z"/>';for(let x=140;x<3000;x+=375)s+=`<rect x="${x}" y="6" width="2.6" height="140"/><rect x="${x-13}" y="6" width="28" height="3"/>`;$('#near').innerHTML=s}
+{const c=document.createElement('canvas');c.width=c.height=180;const g=c.getContext('2d'),d=g.createImageData(180,180);for(let i=0;i<d.data.length;i+=4){d.data[i]=d.data[i+1]=d.data[i+2]=Math.random()*255;d.data[i+3]=255}g.putImageData(d,0,0);$('#grain').style.backgroundImage=`url(${c.toDataURL()})`}
+
+/* ---------- Монтаж ---------- */
+const caps=[...document.querySelectorAll('.cap')].map(e=>({e,a:+e.dataset.in,b:+e.dataset.out})),vis=(e,o)=>{e.style.opacity=o;e.style.visibility=o>.01?'visible':'hidden'};
+const cut=[0,2.85,5.3,8.1,LIGHT,BOX,END],bars=[...document.querySelectorAll('#reel button')];
+const sunE=$('#sun'),flash=$('#flash'),wipe=$('#wipe'),road=$('#road'),rig=$('#rig');
+const frame=now=>{
+  const inGlobe=t<2.92&&gl,inFilm=t>=2.92&&t<8.5||t>9.55||(!gl&&t<2.92);let S={x:W*.41,y:H*.08};
+  $('#globe').style.visibility=inGlobe?'visible':'hidden';film.style.visibility=inFilm?'visible':'hidden';$('#labels').style.visibility=inGlobe?'visible':'hidden';
+  // Море: кадр відкривається на тому самому сонці
+  const tall=H>W,seaP=seg(t,2.92,5.3),sf=fit(1.16-.12*ease(seaP),tall?.5:.5,.45),sx=sf.x+sf.w*.412,sy=sf.y+sf.h*.06;aim.x=sx;aim.y=Math.max(sy,H*.05);if(inGlobe)S=gl.draw(now);
+  if(inFilm){
+    if(t<5.28)drawFilm('sea',gl?seaP:seg(t,0,5.3),1.16-.12*ease(seaP),.5,.45);
+    else if(t<9)drawFilm('port',ease(seg(t,5.28,7.9))*.6+seg(t,5.28,7.9)*.4,1.03+.13*seg(t,5.28,8.1),tall?.46:.5,.55);
+    else if(t<LIGHT){const z=Math.pow(seg(t,10.9,LIGHT),2);drawFilm('road',seg(t,9.55,LIGHT),1.02+z*.9,mix(tall?.57:.5,.66,z),mix(.5,.56,z))}
+    // Кордон: камера входить у борт контейнера
+    else if(t<BOX){const p=seg(t,LIGHT,BOX),o=Math.pow(1-seg(t,LIGHT,LIGHT+.8),2),z=Math.pow(seg(t,13,BOX),2.2);drawFilm('customs',p,1.03+o*.5+z*5,mix(mix(tall?.6:.5,.66,o),.7,Math.min(1,z*4)),mix(mix(.5,.56,o),.42,Math.min(1,z*4)))}
+    // Склад: виходить із борту того самого контейнера
+    else{const z=Math.pow(1-seg(t,BOX,14.45),2.4),p=seg(t,BOX,15.7);drawFilm('warehouse',p,1.02+z*5,mix(mix(tall?.3:.5,tall?.62:.5,ease(p)),.18,Math.min(1,z*4)),mix(.5,.47,Math.min(1,z*4)))}
+  }
+  // Сонце
+  const k=t<2.92?mix(.22,1.35,Math.pow(seg(t,.2,2.85),2.4)):1.5*Math.pow(1-seg(t,2.92,3.8),1.6);
+  const X=inGlobe?S.x:sx,Y=inGlobe?S.y:aim.y;
+  // Фари на трасі стають фарами на кордоні
+  const lp=clamp(1-Math.abs(t-LIGHT)/.55),lit=lp>0;let hx=0,hy=0;
+  if(lit){hx=rect.x+rect.w*(t<LIGHT?.695:.71);hy=rect.y+rect.h*(t<LIGHT?.545:.565)}
+  sunE.style.transform=lit?`translate(${hx}px,${hy}px) scale(${Math.max(.001,1.1*lp*lp)})`:`translate(${X}px,${Y}px) scale(${Math.max(k,.001)})`;sunE.style.opacity=lit||(gl&&t<3.8)?1:0;
+  flash.style.setProperty('--fx',lit?hx+'px':'41%');flash.style.setProperty('--fy',lit?hy+'px':'6%');
+  flash.style.opacity=Math.max(gl?1-Math.abs(t-2.92)/.2:0,1-Math.abs(t-LIGHT)/.16,0);
+  // Борт контейнера закриває кадр: море змінюється портом
+  const wp=seg(t,4.86,5.7),on=wp>0&&wp<1;bp=1-Math.abs(t-BOX)/.2,box=bp>0;wipe.style.visibility=on||box?'visible':'hidden';wipe.style.opacity=box?Math.min(1,bp*1.9):1;wipe.classList.toggle('bare',box);if(on)wipe.style.transform=`translateX(${mix(104,-194,wp)}vw)`;else if(box)wipe.style.transform=`translateX(-45vw) scale(${1.15+(BOX-t)*(t<BOX?-1:1)*.6})`;
+  // Дорога
+  const rp=seg(t,8.05,9.9),ro=ease(seg(t,8,8.4))*(1-ease(seg(t,9.55,9.95)));vis(road,ro);
+  if(ro){$('#far').style.transform=`translateX(${-rp*7-(calm?0:now/1000%400*.05)}%)`;$('#near').style.transform=`translateX(${-(rp*26+(calm?0:now/1000*1.6))%25}%)`;
+    const rw=rig.offsetWidth,go=1-Math.pow(1-seg(t,8.05,9),2.4),out=Math.pow(seg(t,9.2,9.9),2);rig.style.transform=`translate(${mix(-W/2-rw*1.1,-rw/2-(tall?W*.06:0),go)+out*W*1.1}px,${calm?0:Math.sin(now/90)*.7}px)`}
+  $('#shade').style.opacity=1-ro;$('#dim').style.opacity=ease(seg(t,15.15,15.6));
+  for(const c of caps){const i=c.a?ease(seg(t,c.a,c.a+.35)):1,o=ease(seg(t,c.b-.35,c.b));vis(c.e,i*(1-o));c.e.style.transform=`translateY(${(1-i)*46-o*46}px)`}
+  bars.forEach((b,i)=>{b.style.setProperty('--p',seg(t,cut[i],cut[i+1]));b.classList.toggle('on',t>=cut[i]&&(t<cut[i+1]||i===5));t>=cut[i]&&(t<cut[i+1]||i===5)?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current')});
+};
+const size=()=>{W=innerWidth;H=innerHeight;const d=Math.min(devicePixelRatio,1.5);film.width=W*d;film.height=H*d;fx.setTransform(d,0,0,d,0,0);fx.imageSmoothingQuality='high';gl&&gl.size();dirty=true};
+const read=()=>goal=scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)*END;
+let last=0;const loop=now=>{const dt=Math.min(60,now-last);last=now;const d=goal-t;if(Math.abs(d)>.0004){t=calm?goal:t+d*(1-Math.exp(-dt/130));dirty=true}else t=goal;
+  if(dirty||t<3||(t>7.9&&t<10)){dirty=false;frame(now)}requestAnimationFrame(loop)};
+const seek=s=>scrollTo({top:s/END*(document.documentElement.scrollHeight-innerHeight),behavior:calm?'auto':'smooth'});
+bars.forEach(b=>b.addEventListener('click',()=>seek(+b.dataset.t)));$('#go').addEventListener('click',e=>{e.preventDefault();seek(END)});$('#home').addEventListener('click',e=>{e.preventDefault();seek(0)});
+addEventListener('scroll',read,{passive:true});addEventListener('resize',()=>{size();read()});
+/* ---------- Заявка ---------- */
+const f=$('#f'),done=$('#done'),note=$('#note'),hint=note.innerHTML,need=['from','to','contact'];
+need.forEach(i=>$('#'+i).addEventListener('input',e=>e.target.removeAttribute('aria-invalid')));
+f.addEventListener('submit',async e=>{e.preventDefault();const val=i=>$('#'+i).value.trim(),bad=need.filter(i=>!val(i));bad.forEach(i=>$('#'+i).setAttribute('aria-invalid','true'));
+  if(bad.length){note.textContent='Вкажіть, звідки й куди веземо, та ваш телефон.';$('#'+bad[0]).focus({preventScroll:true});return}
+  const x=['Заявка на розрахунок',`Маршрут: ${val('from')} – ${val('to')}`,val('cargo')&&`Вантаж: ${val('cargo')}`,`Телефон: ${val('contact')}`].filter(Boolean).join('\n');$('#out').textContent=x;
+  let ok=true;try{await navigator.clipboard.writeText(x)}catch{ok=false}
+  $('#dp').textContent=(ok?'Текст заявки скопійовано. Вставте його':'Скопіюйте текст заявки й надішліть його')+' нам у Telegram, інакше заявка не дійде.';f.hidden=true;note.hidden=true;done.hidden=false;done.focus({preventScroll:true})});
+$('#edit').addEventListener('click',()=>{done.hidden=true;f.hidden=false;note.hidden=false;note.innerHTML=hint;$('#from').focus({preventScroll:true})});
+size();read();t=goal;for(let i=0;i<6;i++)pump();requestAnimationFrame(loop);
+}
+</script>
+</body></html>
